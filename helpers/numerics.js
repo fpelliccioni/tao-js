@@ -5,6 +5,10 @@ function remainder_native(a, b) {return a % b;}
 const even = predicate(function even(x) { return (x & 1) === 0; });
 const odd = predicate(function odd(x) { return (x & 1) !== 0; });
 
+function sqrt(value) {
+    return Math.sqrt(value);
+}
+
 function digitSum(value) {
     if (!Number.isSafeInteger(value)) throw new RangeError("digitSum expects a safe integer.");
 
