@@ -22,9 +22,7 @@ function __insertion_sort_backward_usage() {
 
     const s = seq(array_descending(), "s", undefined, "dll"); // doubly-linked list
 
-    print(s);
     insertion_sort_backward(begin(s), end(s), lt);
-    print(s);
 }
 
 function __insertion_sort_backward_attributes() {

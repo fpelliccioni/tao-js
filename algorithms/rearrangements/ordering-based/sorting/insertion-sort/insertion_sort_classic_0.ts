@@ -21,7 +21,6 @@ function __insertion_sort_classic_0_usage() {
     //const s = seq(array_random(), "s", lt);
     const s = seq([34, 5], lt);
     insertion_sort_classic_0(begin(s), end(s), lt);
-    print(s);
 }
 
 function __insertion_sort_classic_0_attributes() {

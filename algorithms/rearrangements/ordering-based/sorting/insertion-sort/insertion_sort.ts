@@ -47,7 +47,6 @@ function __insertion_sort_usage() {
     const s = seq(array_descending(), lt);
 
     insertion_sort(begin(s), end(s), lt);
-    print(s);
 
 }
 
