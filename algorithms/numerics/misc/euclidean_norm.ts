@@ -5,7 +5,7 @@
 function euclidean_norm(x: number, y: number): number {
     pre(() => [x, y].every(Number.isFinite), "All coordinates must be finite.");
     const squaredLength = x * x + y * y;
-    const result = Math.sqrt(squaredLength);
+    const result = sqrt(squaredLength);
     post(() => {
         const squared = result * result;
         return result >= 0 && (squared === squaredLength

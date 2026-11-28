@@ -818,7 +818,7 @@ function divides(i, n) {
 function __debug_euclidean_norm(x, y) {
     pre(() => [x, y].every(Number.isFinite), "All coordinates must be finite.");
     const squaredLength = x * x + y * y;
-    const result = Math.sqrt(squaredLength);
+    const result = sqrt(squaredLength);
     post(() => {
         const squared = result * result;
         return result >= 0 && (squared === squaredLength
@@ -837,7 +837,7 @@ function euclidean_norm(x, y) {
 function __debug_euclidean_norm_3(x, y, z) {
     pre(() => [x, y, z].every(Number.isFinite), "All coordinates must be finite.");
     const squaredLength = x * x + y * y + z * z;
-    const result = Math.sqrt(squaredLength);
+    const result = sqrt(squaredLength);
     post(() => {
         const squared = result * result;
         return result >= 0 && (squared === squaredLength
@@ -6206,6 +6206,10 @@ function twice(n) {return n + n;}
 function remainder_native(a, b) {return a % b;}
 const even = predicate(function even(x) { return (x & 1) === 0; });
 const odd = predicate(function odd(x) { return (x & 1) !== 0; });
+
+function sqrt(value) {
+    return Math.sqrt(value);
+}
 
 function digitSum(value) {
     if (!Number.isSafeInteger(value)) throw new RangeError("digitSum expects a safe integer.");
