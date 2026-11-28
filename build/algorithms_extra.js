@@ -2184,7 +2184,7 @@ function __merge_n_with_buffer_usage() {
 function __merge_n_with_buffer_attributes() {
 }
 
-function __insertion_sort_typescript() { return ["function insertion_sort<T>(f: Iter<T>, l: Iter<T>, r: Relation<T>) {\n    if (equal(f, l)) return;\n    const c = successor(f);\n    if (equal(c, l)) return;\n\n    // create a sentinel\n    const min = min_element_nonempty(f, l, r);\n    if (! equal(min, f)) {\n        rotate_right_by_one_nonempty(f, successor(min));\n        increment_custom_stat(\"Misplaced elements\");\n        register_move_distance(distance(f, min));\n    }\n    insertion_sort_suffix_nonempty(c, l, r);\n}","function linear_insert_unguarded<T>(c: Iter<T>, r: Relation<T>) {\n    if ( ! call(r, c, predecessor(c))) return c;\n\n    increment_custom_stat(\"Misplaced elements\");\n\n    const value = source_move(c);\n    const d = shift_right_while_unguarded(c, bind(r, value));\n    sink_move(d, value);\n    register_move_distance(distance(d, c));\n    return d;\n}\n\nfunction insertion_sort_suffix_nonempty<T>(f: Iter<T>, l: Iter<T>, r: Relation<T>) {\n    //precondition: ! equal(f, l)\n    let c = successor(f);\n    while ( ! equal(c, l)) {\n        linear_insert_unguarded(c, r);\n        c = successor(c);\n    }\n}\n\n\nregister_custom_stat(\"Misplaced elements\");\n\n// var s = seq([1, 2, 3, 4, 5], \"s\", lt);\n// var s = seq([1, 2], \"s\", lt);\n\n// const s = seq(array_random(), \"s\", lt);\n// var s = seq(array_all_equal(), \"s\", lt);\n// var s = seq(array_ascending(), \"s\", lt);\nconst s = seq(array_descending(), lt);\n\ninsertion_sort(begin(s), end(s), lt);"]; }
+function __insertion_sort_typescript() { return ["function insertion_sort<T>(f: Iter<T>, l: Iter<T>, r: Relation<T>) {\n    if (equal(f, l)) return;\n    const c = successor(f);\n    if (equal(c, l)) return;\n\n    // create a sentinel\n    const min = min_element_nonempty(f, l, r);\n    if (! equal(min, f)) {\n        rotate_right_by_one_nonempty(f, successor(min));\n        increment_custom_stat(\"Misplaced elements\");\n        register_move_distance(distance(f, min));\n    }\n    insertion_sort_suffix_nonempty(c, l, r);\n}","function linear_insert_unguarded<T>(c: Iter<T>, r: Relation<T>) {\n    if ( ! call(r, c, predecessor(c))) return c;\n\n    increment_custom_stat(\"Misplaced elements\");\n\n    const value = source_move(c);\n    const d = shift_right_while_unguarded(c, bind(r, value));\n    sink_move(d, value);\n    register_move_distance(distance(d, c));\n    return d;\n}\n\nfunction insertion_sort_suffix_nonempty<T>(f: Iter<T>, l: Iter<T>, r: Relation<T>) {\n    //precondition: ! equal(f, l)\n    let c = successor(f);\n    while ( ! equal(c, l)) {\n        linear_insert_unguarded(c, r);\n        c = successor(c);\n    }\n}\n\n\nregister_custom_stat(\"Misplaced elements\");\n\nconst s = seq(array_descending(), lt);\n\ninsertion_sort(...rng(s), lt);"]; }
 
 function __insertion_sort_usage() {
     function linear_insert_unguarded(c, r) {
@@ -2206,16 +2206,22 @@ function __insertion_sort_usage() {
         }
     }
     register_custom_stat("Misplaced elements");
-    // var s = seq([1, 2, 3, 4, 5], "s", lt);
-    // var s = seq([1, 2], "s", lt);
-    // const s = seq(array_random(), "s", lt);
-    // var s = seq(array_all_equal(), "s", lt);
-    // var s = seq(array_ascending(), "s", lt);
     const s = seq(array_descending(), lt);
-    insertion_sort(begin(s), end(s), lt);
+    insertion_sort(...rng(s), lt);
 }
 
 function __insertion_sort_attributes() {
+}
+
+function __insertion_sort_inputs() {
+    return [
+        "Descendente", "Descending", "const s = seq(array_descending(), lt);",
+        "Ascendente", "Ascending", "const s = seq(array_ascending(), lt);",
+        "Aleatoria", "Random", "const s = seq(array_random(), lt);",
+        "Todos iguales", "All equal", "const s = seq(array_all_equal(), lt);",
+        "Dos elementos", "Two elements", "const s = seq([2, 1], lt);",
+        "Cinco ordenados", "Five sorted elements", "const s = seq([1, 2, 3, 4, 5], lt);",
+    ];
 }
 
 function __insertion_sort_backward_typescript() { return ["function insertion_sort_backward<T>(f: Iter<T>, l: Iter<T>, r: Relation<T>) {\n    if (equal(f, l)) return;\n    l = predecessor(l);\n    let c = l;\n    while ( ! equal(c, f)) {\n        c = predecessor(c);\n        linear_insert_backward(c, l, r);\n    }\n}","function linear_insert_backward<T>(c: Iter<T>, l: Iter<T>, r: Relation<T>) {\n    // precondition: is_sorted(c, l, r) && current is a valid iterator\n    const value = source(c);\n    while ( ! equal(c, l) && r(source(successor(c)), value)) {\n      sink(c, source(successor(c)));\n      c = successor(c);\n    }\n    sink(c, value);\n    return c;\n}\n\nconst s = seq(array_descending(), \"s\", undefined, \"dll\"); // doubly-linked list\n\ninsertion_sort_backward(begin(s), end(s), lt);"]; }

@@ -142,7 +142,7 @@ function process_file(path, filename) {
                 file_content_main += '\n\n';
                 file_content_debug += function_make_debuggable(code, value);
                 file_content_debug += '\n\n';
-            } else if (value.id.name === `__${algo_name}_usage` || value.id.name === `__${algo_name}_attributes`) {
+            } else if ([`__${algo_name}_usage`, `__${algo_name}_attributes`, `__${algo_name}_inputs`].includes(value.id.name)) {
                 file_content_extra += func_code + '\n\n';
             } else if (value.id.name == 'usage'|| value.id.name == 'attributes') {
                 const new_name = `__${algo_name}_${value.id.name}`;
