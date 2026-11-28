@@ -38,17 +38,23 @@ function __insertion_sort_usage() {
 
     register_custom_stat("Misplaced elements");
 
-    // var s = seq([1, 2, 3, 4, 5], "s", lt);
-    // var s = seq([1, 2], "s", lt);
-
-    // const s = seq(array_random(), "s", lt);
-    // var s = seq(array_all_equal(), "s", lt);
-    // var s = seq(array_ascending(), "s", lt);
     const s = seq(array_descending(), lt);
 
-    insertion_sort(begin(s), end(s), lt);
+    insertion_sort(...rng(s), lt);
 
 }
 
 function __insertion_sort_attributes() {
+}
+
+// Each case provides the Spanish label, English label, and replacement line.
+function __insertion_sort_inputs() {
+    return [
+        "Descendente", "Descending", "const s = seq(array_descending(), lt);",
+        "Ascendente", "Ascending", "const s = seq(array_ascending(), lt);",
+        "Aleatoria", "Random", "const s = seq(array_random(), lt);",
+        "Todos iguales", "All equal", "const s = seq(array_all_equal(), lt);",
+        "Dos elementos", "Two elements", "const s = seq([2, 1], lt);",
+        "Cinco ordenados", "Five sorted elements", "const s = seq([1, 2, 3, 4, 5], lt);",
+    ];
 }
