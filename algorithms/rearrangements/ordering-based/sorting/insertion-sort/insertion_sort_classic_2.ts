@@ -17,7 +17,6 @@ function __insertion_sort_classic_2_usage() {
 
     const s = seq(array_random(), lt);
     insertion_sort_classic_2(begin(s), end(s), lt);
-    print(s);
 }
 
 function __insertion_sort_classic_2_attributes() {

@@ -28,7 +28,6 @@ function __insertion_sort_classic_usage() {
     const s = seq(array_descending(), lt);
 
     insertion_sort_classic(begin(s), end(s), lt);
-    print(s);
 }
 
 function __insertion_sort_classic_attributes() {
