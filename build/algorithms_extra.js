@@ -501,12 +501,12 @@ function __reverse_copy_n_usage() {
 function __reverse_copy_n_attributes() {
 }
 
-function __combine_copy_typescript() { return ["function combine_copy<T, U>(f: Iter<T>, l: Iter<T>, f2: Iter<T>, l2: Iter<T>, o: Iter<U>, r: Relation<Iter<T>>) {\n    while ( ! equal(f, l) && ! equal(f2, l2)) {\n        if (r(f2, f)) {\n            sink(o, source(f2));\n            f2 = successor(f2);\n        } else {\n            sink(o, source(f));\n            f = successor(f);\n        }\n        o = successor(o);\n    }\n    return copy(f2, l2, copy(f, l, o));\n}","const lti = relation<Iter<number>>(function lt(x, y) {return source(x) < source(y);});\n\nconst a1 = seq(array_random(8));\nconst a2 = seq(array_random(5));\ninsertion_sort(begin(a1), end(a1), lt);\ninsertion_sort(begin(a2), end(a2), lt);\n\nconst r = seq(array_all_equal(size(a1) + size(a2), '-'));\n\ncombine_copy(begin(a1), end(a1), begin(a2), end(a2), begin(r), lti);\n\nprint(r);"]; }
+function __combine_copy_typescript() { return ["function combine_copy<T, U>(f: Iter<T>, l: Iter<T>, f2: Iter<T>, l2: Iter<T>, o: Iter<U>, r: Relation<Iter<T>>) {\n    while ( ! equal(f, l) && ! equal(f2, l2)) {\n        if (r(f2, f)) {\n            sink(o, source(f2));\n            f2 = successor(f2);\n        } else {\n            sink(o, source(f));\n            f = successor(f);\n        }\n        o = successor(o);\n    }\n    return copy(f2, l2, copy(f, l, o));\n}","const lti = relation((x: Iter<number>, y) => source(x) < source(y));\n\nconst a1 = seq(array_random(8));\nconst a2 = seq(array_random(5));\ninsertion_sort(begin(a1), end(a1), lt);\ninsertion_sort(begin(a2), end(a2), lt);\n\nconst r = seq(array_all_equal(size(a1) + size(a2), '-'));\n\ncombine_copy(begin(a1), end(a1), begin(a2), end(a2), begin(r), lti);\n\nprint(r);"]; }
 
 function __combine_copy_references() { return ["Elements of Programming, ch. 9, pp. 158–159."]; }
 
 function __combine_copy_usage() {
-    const lti = relation(function lt(x, y) { return source(x) < source(y); });
+    const lti = relation((x, y) => source(x) < source(y));
     const a1 = seq(array_random(8));
     const a2 = seq(array_random(5));
     insertion_sort(begin(a1), end(a1), lt);
@@ -519,12 +519,12 @@ function __combine_copy_usage() {
 function __combine_copy_attributes() {
 }
 
-function __combine_copy_backward_typescript() { return ["function combine_copy_backward<T, U>(f: Iter<T>, l: Iter<T>, f2: Iter<T>, l2: Iter<T>, o: Iter<U>, r: Relation<Iter<T>>) {\n    while ( ! equal(f, l) && ! equal(f2, l2)) {\n        o = predecessor(o);\n        if (r(predecessor(l2), predecessor(l))) {\n            l = predecessor(l);\n            sink(o, source(l));\n        } else {\n            l2 = predecessor(l2);\n            sink(o, source(l2));\n        }\n    }\n    return copy_backward(f, l, copy_backward(f2, l2, o));\n}","const lti = relation<Iter<number>>(function lt(x, y) {return source(x) < source(y);});\n\nconst a1 = seq(array_random(8));\nconst a2 = seq(array_random(5));\ninsertion_sort(begin(a1), end(a1), gt);\ninsertion_sort(begin(a2), end(a2), gt);\n\nconst r = seq(array_all_equal(size(a1) + size(a2), '-'));\n\ncombine_copy_backward(begin(a1), end(a1), begin(a2), end(a2), end(r), lti);\n\nprint(r);"]; }
+function __combine_copy_backward_typescript() { return ["function combine_copy_backward<T, U>(f: Iter<T>, l: Iter<T>, f2: Iter<T>, l2: Iter<T>, o: Iter<U>, r: Relation<Iter<T>>) {\n    while ( ! equal(f, l) && ! equal(f2, l2)) {\n        o = predecessor(o);\n        if (r(predecessor(l2), predecessor(l))) {\n            l = predecessor(l);\n            sink(o, source(l));\n        } else {\n            l2 = predecessor(l2);\n            sink(o, source(l2));\n        }\n    }\n    return copy_backward(f, l, copy_backward(f2, l2, o));\n}","const lti = relation((x: Iter<number>, y) => source(x) < source(y));\n\nconst a1 = seq(array_random(8));\nconst a2 = seq(array_random(5));\ninsertion_sort(begin(a1), end(a1), gt);\ninsertion_sort(begin(a2), end(a2), gt);\n\nconst r = seq(array_all_equal(size(a1) + size(a2), '-'));\n\ncombine_copy_backward(begin(a1), end(a1), begin(a2), end(a2), end(r), lti);\n\nprint(r);"]; }
 
 function __combine_copy_backward_references() { return ["Elements of Programming, ch. 9, p. 160."]; }
 
 function __combine_copy_backward_usage() {
-    const lti = relation(function lt(x, y) { return source(x) < source(y); });
+    const lti = relation((x, y) => source(x) < source(y));
     const a1 = seq(array_random(8));
     const a2 = seq(array_random(5));
     insertion_sort(begin(a1), end(a1), gt);
@@ -537,12 +537,12 @@ function __combine_copy_backward_usage() {
 function __combine_copy_backward_attributes() {
 }
 
-function __combine_copy_backward_n_typescript() { return ["function combine_copy_backward_n<T, U>(l: Iter<T>, n: number, l2: Iter<T>, n2: number, o: Iter<U>, r: Relation<Iter<T>>) {\n    while (n != 0 && n2 != 0) {\n        o = predecessor(o);\n        if (r(predecessor(l2), predecessor(l))) {\n            l = predecessor(l);\n            --n;\n            sink(o, source(l));\n        } else {\n            l2 = predecessor(l2);\n            --n2;\n            sink(o, source(l2));\n        }\n    }\n    const res0 = copy_backward_n(l2, n2, o);\n    o = res0[1];\n    const res1 = copy_backward_n(l, n, o);\n    o = res1[1];\n    return [res1[0], res0[0], o];\n}","const lti = relation<Iter<number>>(function lt(x, y) {return source(x) < source(y);});\n\nconst a1 = seq(array_random(8));\nconst a2 = seq(array_random(5));\ninsertion_sort(begin(a1), end(a1), gt);\ninsertion_sort(begin(a2), end(a2), gt);\n\nconst r = seq(array_all_equal(size(a1) + size(a2), '-'));\n\nconst res = combine_copy_backward_n(end(a1), size(a1) - 3, end(a2), size(a2) - 2, end(r), lti);\nconst l = res[0];\nconst l2 = res[1];\nconst o = res[2];\n\nprint(r);"]; }
+function __combine_copy_backward_n_typescript() { return ["function combine_copy_backward_n<T, U>(l: Iter<T>, n: number, l2: Iter<T>, n2: number, o: Iter<U>, r: Relation<Iter<T>>) {\n    while (n != 0 && n2 != 0) {\n        o = predecessor(o);\n        if (r(predecessor(l2), predecessor(l))) {\n            l = predecessor(l);\n            --n;\n            sink(o, source(l));\n        } else {\n            l2 = predecessor(l2);\n            --n2;\n            sink(o, source(l2));\n        }\n    }\n    const res0 = copy_backward_n(l2, n2, o);\n    o = res0[1];\n    const res1 = copy_backward_n(l, n, o);\n    o = res1[1];\n    return [res1[0], res0[0], o];\n}","const lti = relation((x: Iter<number>, y) => source(x) < source(y));\n\nconst a1 = seq(array_random(8));\nconst a2 = seq(array_random(5));\ninsertion_sort(begin(a1), end(a1), gt);\ninsertion_sort(begin(a2), end(a2), gt);\n\nconst r = seq(array_all_equal(size(a1) + size(a2), '-'));\n\nconst res = combine_copy_backward_n(end(a1), size(a1) - 3, end(a2), size(a2) - 2, end(r), lti);\nconst l = res[0];\nconst l2 = res[1];\nconst o = res[2];\n\nprint(r);"]; }
 
 function __combine_copy_backward_n_references() { return ["Elements of Programming, ch. 9, p. 161, exercise 9.5 (companion implementation in eop.h)."]; }
 
 function __combine_copy_backward_n_usage() {
-    const lti = relation(function lt(x, y) { return source(x) < source(y); });
+    const lti = relation((x, y) => source(x) < source(y));
     const a1 = seq(array_random(8));
     const a2 = seq(array_random(5));
     insertion_sort(begin(a1), end(a1), gt);
@@ -558,12 +558,12 @@ function __combine_copy_backward_n_usage() {
 function __combine_copy_backward_n_attributes() {
 }
 
-function __combine_copy_n_typescript() { return ["function combine_copy_n<I extends Iter<unknown>, J extends Iter<unknown>, O extends Iter<unknown>>(\n    f: I, n: number, f2: J, n2: number, o: O, r: Relation<I | J>,\n): [I, J, O] {\n    while (n != 0 && n2 != 0) {\n        if (r(f2, f)) {\n            sink(o, source(f2));\n            f2 = successor(f2);\n            --n2;\n        } else {\n            sink(o, source(f));\n            f = successor(f);\n            --n;\n        }\n        o = successor(o);\n    }\n    const res0 = copy_n(f, n, o);\n    o = res0[1];\n    const res1 = copy_n(f2, n2, o);\n    o = res1[1];\n    return [res0[0], res1[0], o];\n}","const lti = relation<Iter<number>>(function lt(x, y) {return source(x) < source(y);});\n\nconst a1 = seq(array_random(8));\nconst a2 = seq(array_random(5));\ninsertion_sort(begin(a1), end(a1), lt);\ninsertion_sort(begin(a2), end(a2), lt);\n\nconst r = seq(array_all_equal(size(a1) + size(a2), '-'));\n\nconst res = combine_copy_n(begin(a1), size(a1) - 3, begin(a2), size(a2) - 2, begin(r), lti);\nconst f = res[0];\nconst f2 = res[1];\nconst o = res[2];\n\nprint(r);"]; }
+function __combine_copy_n_typescript() { return ["function combine_copy_n<I extends Iter<unknown>, J extends Iter<unknown>, O extends Iter<unknown>>(\n    f: I, n: number, f2: J, n2: number, o: O, r: Relation<I | J>,\n): [I, J, O] {\n    while (n != 0 && n2 != 0) {\n        if (r(f2, f)) {\n            sink(o, source(f2));\n            f2 = successor(f2);\n            --n2;\n        } else {\n            sink(o, source(f));\n            f = successor(f);\n            --n;\n        }\n        o = successor(o);\n    }\n    const res0 = copy_n(f, n, o);\n    o = res0[1];\n    const res1 = copy_n(f2, n2, o);\n    o = res1[1];\n    return [res0[0], res1[0], o];\n}","const lti = relation((x: Iter<number>, y) => source(x) < source(y));\n\nconst a1 = seq(array_random(8));\nconst a2 = seq(array_random(5));\ninsertion_sort(begin(a1), end(a1), lt);\ninsertion_sort(begin(a2), end(a2), lt);\n\nconst r = seq(array_all_equal(size(a1) + size(a2), '-'));\n\nconst res = combine_copy_n(begin(a1), size(a1) - 3, begin(a2), size(a2) - 2, begin(r), lti);\nconst f = res[0];\nconst f2 = res[1];\nconst o = res[2];\n\nprint(r);"]; }
 
 function __combine_copy_n_references() { return ["Elements of Programming, ch. 9, p. 161, exercise 9.5 (companion implementation in eop.h)."]; }
 
 function __combine_copy_n_usage() {
-    const lti = relation(function lt(x, y) { return source(x) < source(y); });
+    const lti = relation((x, y) => source(x) < source(y));
     const a1 = seq(array_random(8));
     const a2 = seq(array_random(5));
     insertion_sort(begin(a1), end(a1), lt);

@@ -16,7 +16,7 @@ function combine_copy_backward<T, U>(f: Iter<T>, l: Iter<T>, f2: Iter<T>, l2: It
 
 
 function __combine_copy_backward_usage() {
-    const lti = relation<Iter<number>>(function lt(x, y) {return source(x) < source(y);});
+    const lti = relation((x: Iter<number>, y) => source(x) < source(y));
 
     const a1 = seq(array_random(8));
     const a2 = seq(array_random(5));

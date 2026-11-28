@@ -22,7 +22,7 @@ function combine_copy_backward_n<T, U>(l: Iter<T>, n: number, l2: Iter<T>, n2: n
 
 
 function __combine_copy_backward_n_usage() {
-    const lti = relation<Iter<number>>(function lt(x, y) {return source(x) < source(y);});
+    const lti = relation((x: Iter<number>, y) => source(x) < source(y));
 
     const a1 = seq(array_random(8));
     const a2 = seq(array_random(5));
