@@ -3475,7 +3475,7 @@ function circular_nonterminating_orbit(x, f) {
 }
 
 function collision_point(x, f, p) {
-    // Precondition: f is pure, the orbit has finitely many distinct states, and p marks where f can be applied.
+    // Precondition: p(x) ⇔ f(x) is defined
     if (!p(x))
         return x;
     let slow = x;
@@ -3491,6 +3491,7 @@ function collision_point(x, f, p) {
     }
     post(() => fast === orbit_reference(x, f, p).collision, "The result must be the first collision or the terminal state.");
     return fast;
+    // Postcondition: return value is terminal point or collision point
 }
 
 function collision_point_nonterminating_orbit(x, f) {
