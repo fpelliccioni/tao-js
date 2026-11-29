@@ -5576,31 +5576,25 @@ function for_each_n(f, n, proc) {
     return res;
 }
 
-function __debug_count_if(f, l, p) {
-    const res = count_if_basis(f, l, p, 0);
-    return res;
-}
-
-function count_if(f, l, p) {
-    var _f_ = start_f('count_if', f, l, p);
-    var res = __debug_count_if(f, l, p);
-    end_f(_f_);
-    return res;
-}
-
-function __debug_count_if_basis(f, l, p, j) {
+function __debug_count_if(f, l, p, j) {
+    if (j === undefined) {
+        const count = count_if(f, l, p, 0);
+        post(() => 0 <= count && count <= distance(f, l), "The count must be within the range length.");
+        return count;
+    }
+    pre(() => is_bounded_range(f, l), "The iterators must delimit a readable range.");
+    // Precondition: successor(j) is defined for each advance.
     while (!equal(f, l)) {
-        if (p(source(f))) {
+        if (p(source(f)))
             j = successor(j);
-        }
         f = successor(f);
     }
     return j;
 }
 
-function count_if_basis(f, l, p, j) {
-    var _f_ = start_f('count_if_basis', f, l, p, j);
-    var res = __debug_count_if_basis(f, l, p, j);
+function count_if(f, l, p, j) {
+    var _f_ = start_f('count_if', f, l, p, j);
+    var res = __debug_count_if(f, l, p, j);
     end_f(_f_);
     return res;
 }
