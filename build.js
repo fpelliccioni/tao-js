@@ -94,9 +94,10 @@ function process_file(path, filename) {
         }
         code = result.outputText;
         const parsed = ts.createSourceFile(filename, source, ts.ScriptTarget.ES2020, true);
-        const definition = parsed.statements.find(node =>
+        const declarations = parsed.statements.filter(node =>
             ts.isFunctionDeclaration(node) && node.name?.text === algo_name
         );
+        const definition = declarations.find(node => node.body);
         const usage = parsed.statements.find(node =>
             ts.isFunctionDeclaration(node) &&
             (node.name?.text === `__${algo_name}_usage` || node.name?.text === 'usage')
@@ -104,13 +105,16 @@ function process_file(path, filename) {
         if (definition && usage?.body) {
             const example = source.slice(usage.body.getStart(parsed) + 1, usage.body.end - 1)
                 .replace(/^ {4}/gm, '').trim();
-            const entry = [definition.getText(parsed), example];
+            const entry = [declarations.map(node => node.getText(parsed)).join('\n'), example];
             file_content_extra += `function __${algo_name}_typescript() { return ${JSON.stringify(entry)}; }\n\n`;
             const descriptions = ['es', 'en'].map(language =>
                 source.match(new RegExp(`^// Doc \\(${language}\\): (.+)$`, 'm'))?.[1]
             );
-            if (descriptions.every(Boolean) && definition.body) {
-                const signature = source.slice(definition.getStart(parsed), definition.body.getStart(parsed)).trim();
+            if (descriptions.every(Boolean)) {
+                const overloads = declarations.filter(node => !node.body);
+                const signature = overloads.length
+                    ? overloads.map(node => node.getText(parsed)).join('\n')
+                    : source.slice(definition.getStart(parsed), definition.body.getStart(parsed)).trim();
                 file_content_extra += `function __${algo_name}_documentation() { return ${JSON.stringify([...descriptions, signature])}; }\n\n`;
             }
             const references = Array.from(source.matchAll(/^\/\/ Reference: (.+)$/gm), match => match[1]);
