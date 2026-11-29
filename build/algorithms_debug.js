@@ -5529,17 +5529,16 @@ function power_unary(x, n, f, ) {
     return res;
 }
 
-function __debug_terminating(x, f, defined) {
-    // Precondition: f is pure and each orbit has finitely many distinct states.
-    const point = collision_point(x, f, defined);
-    const result = !defined(point);
-    post(() => result === (orbit_reference(x, f, defined).cycleLength === 0), "The orbit terminates exactly when it has no cycle.");
+function __debug_terminating(x, f, p) {
+    // Precondition: p(x) ⇔ f(x) is defined
+    const result = !p(collision_point(x, f, p));
+    post(() => result === (orbit_reference(x, f, p).cycleLength === 0), "The orbit terminates exactly when it has no cycle.");
     return result;
 }
 
-function terminating(x, f, defined) {
-    var _f_ = start_f('terminating', x, f, defined);
-    var res = __debug_terminating(x, f, defined);
+function terminating(x, f, p) {
+    var _f_ = start_f('terminating', x, f, p);
+    var res = __debug_terminating(x, f, p);
     end_f(_f_);
     return res;
 }
