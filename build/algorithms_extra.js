@@ -5264,21 +5264,24 @@ function __power_unary_usage() {
 function __power_unary_attributes() {
 }
 
-function __terminating_typescript() { return ["function terminating<T>(x: T, f: Transformation<T>, p: Predicate<T>): boolean {\n    // Precondition: p(x) ⇔ f(x) is defined\n    const result = !p(collision_point(x, f, p));\n    post(() => result === (orbit_reference(x, f, p).cycleLength === 0),\n        \"The orbit terminates exactly when it has no cycle.\");\n    return result;\n}","const links = seq([1, 4, 3, 2]);\nconst first = begin(links);\nconst next = (x: number) => source(successor(first, x));\nconst hasNext = predicate(x => 0 <= x && x < size(links));\nconst from0 = terminating(0, next, hasNext);\nconst from2 = terminating(2, next, hasNext);\nprint(\"Terminates from 0: \" + from0);\nprint(\"Terminates from 2: \" + from2);"]; }
+function __terminating_typescript() { return ["function terminating<T>(x: T, f: Transformation<T>, p: Predicate<T>): boolean {\n    // Precondition: p(x) ⇔ f(x) is defined\n    const result = !p(collision_point(x, f, p));\n    post(() => result === (orbit_reference(x, f, p).cycleLength === 0),\n        \"The orbit terminates exactly when it has no cycle.\");\n    return result;\n}","// links[x] is the next state after x.\nconst links = seq([1, 4, 3, 2]);\nconst first = begin(links);\nconst next = (x: number) => source(successor(first, x));\nconst hasNext = predicate(x => 0 <= x && x < size(links));\n\n// 0 → 1 → 4, where there is no next state.\nconst chainTerminates = terminating(0, next, hasNext);\n\n// 2 → 3 → 2 → ..., repeating forever.\nconst cycleTerminates = terminating(2, next, hasNext);\n\nprint(\"Chain terminates: \" + chainTerminates);\nprint(\"Cycle terminates: \" + cycleTerminates);"]; }
 
 function __terminating_documentation() { return ["Determina si la órbita alcanza un estado terminal.","Determines whether the orbit reaches a terminal state.","function terminating<T>(x: T, f: Transformation<T>, p: Predicate<T>): boolean"]; }
 
 function __terminating_references() { return ["Elements of Programming, ch. 2, p. 22."]; }
 
 function __terminating_usage() {
+    // links[x] is the next state after x.
     const links = seq([1, 4, 3, 2]);
     const first = begin(links);
     const next = (x) => source(successor(first, x));
     const hasNext = predicate(x => 0 <= x && x < size(links));
-    const from0 = terminating(0, next, hasNext);
-    const from2 = terminating(2, next, hasNext);
-    print("Terminates from 0: " + from0);
-    print("Terminates from 2: " + from2);
+    // 0 → 1 → 4, where there is no next state.
+    const chainTerminates = terminating(0, next, hasNext);
+    // 2 → 3 → 2 → ..., repeating forever.
+    const cycleTerminates = terminating(2, next, hasNext);
+    print("Chain terminates: " + chainTerminates);
+    print("Cycle terminates: " + cycleTerminates);
 }
 
 function __terminating_attributes() {
