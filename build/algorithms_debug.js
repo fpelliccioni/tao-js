@@ -5287,29 +5287,28 @@ function circular_nonterminating_orbit(x, f) {
     return res;
 }
 
-function __debug_collision_point(x, f, defined) {
-    // Precondition: f is pure, the orbit has finitely many distinct states, and defined marks where f can be applied.
+function __debug_collision_point(x, f, p) {
+    // Precondition: f is pure, the orbit has finitely many distinct states, and p marks where f can be applied.
+    if (!p(x))
+        return x;
     let slow = x;
-    let fast = x;
-    if (defined(fast)) {
+    let fast = f(x);
+    while (fast !== slow) {
+        slow = f(slow);
+        if (!p(fast))
+            break;
         fast = f(fast);
-        while (fast !== slow) {
-            slow = f(slow);
-            if (!defined(fast))
-                break;
-            fast = f(fast);
-            if (!defined(fast))
-                break;
-            fast = f(fast);
-        }
+        if (!p(fast))
+            break;
+        fast = f(fast);
     }
-    post(() => fast === orbit_reference(x, f, defined).collision, "The result must be the first collision or the terminal state.");
+    post(() => fast === orbit_reference(x, f, p).collision, "The result must be the first collision or the terminal state.");
     return fast;
 }
 
-function collision_point(x, f, defined) {
-    var _f_ = start_f('collision_point', x, f, defined);
-    var res = __debug_collision_point(x, f, defined);
+function collision_point(x, f, p) {
+    var _f_ = start_f('collision_point', x, f, p);
+    var res = __debug_collision_point(x, f, p);
     end_f(_f_);
     return res;
 }
