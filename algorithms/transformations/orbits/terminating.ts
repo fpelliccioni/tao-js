@@ -11,14 +11,20 @@ function terminating<T>(x: T, f: Transformation<T>, p: Predicate<T>): boolean {
 }
 
 function __terminating_usage() {
+    // links[x] is the next state after x.
     const links = seq([1, 4, 3, 2]);
     const first = begin(links);
     const next = (x: number) => source(successor(first, x));
     const hasNext = predicate(x => 0 <= x && x < size(links));
-    const from0 = terminating(0, next, hasNext);
-    const from2 = terminating(2, next, hasNext);
-    print("Terminates from 0: " + from0);
-    print("Terminates from 2: " + from2);
+
+    // 0 → 1 → 4, where there is no next state.
+    const chainTerminates = terminating(0, next, hasNext);
+
+    // 2 → 3 → 2 → ..., repeating forever.
+    const cycleTerminates = terminating(2, next, hasNext);
+
+    print("Chain terminates: " + chainTerminates);
+    print("Cycle terminates: " + cycleTerminates);
 }
 
 function __terminating_attributes() {
