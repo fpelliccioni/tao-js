@@ -3,7 +3,7 @@
 // Doc (es): Devuelve la distancia a la entrada del ciclo, la longitud del ciclo menos uno y su punto de entrada.
 // Doc (en): Returns the distance to the cycle entry, the cycle length minus one and the entry point.
 function orbit_structure_nonterminating_orbit<T>(x: T, f: Transformation<T>): OrbitStructure<T> {
-    // Precondition: f is pure and defined along an eventually periodic orbit.
+    // Precondition: the orbit from x eventually cycles.
     const point = connection_point_nonterminating_orbit(x, f);
     const distance = orbit_distance(x, point, f);
     const cycleSteps = orbit_distance(f(point), point, f);

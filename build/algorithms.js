@@ -3455,21 +3455,21 @@ function swap_ranges_n(f0, f1, n) {
     return [f0, f1];
 }
 
-function circular(x, f, defined) {
-    // Precondition: f is pure and each orbit has finitely many distinct states.
-    const point = collision_point(x, f, defined);
-    const result = defined(point) && f(point) === x;
+function circular(x, f, p) {
+    // Precondition: p(x) ⇔ f(x) is defined
+    const point = collision_point(x, f, p);
+    const result = p(point) && x === f(point);
     post(() => {
-        const orbit = orbit_reference(x, f, defined);
+        const orbit = orbit_reference(x, f, p);
         return result === (orbit.cycleLength > 0 && orbit.connection === x);
     }, "The orbit is circular exactly when its cycle begins at the starting state.");
     return result;
 }
 
 function circular_nonterminating_orbit(x, f) {
-    // Precondition: f is pure and each orbit has finitely many distinct states.
+    // Precondition: the orbit from x eventually cycles.
     const point = collision_point_nonterminating_orbit(x, f);
-    const result = f(point) === x;
+    const result = x === f(point);
     post(() => result === (orbit_reference(x, f).connection === x), "The orbit is circular exactly when its cycle begins at the starting state.");
     return result;
 }
@@ -3495,27 +3495,29 @@ function collision_point(x, f, p) {
 }
 
 function collision_point_nonterminating_orbit(x, f) {
-    // Precondition: f is pure and defined along an eventually periodic orbit.
+    // Precondition: the orbit from x eventually cycles.
     let slow = x;
     let fast = f(x);
-    while (slow !== fast) {
+    while (fast !== slow) {
         slow = f(slow);
-        fast = f(f(fast));
+        fast = f(fast);
+        fast = f(fast);
     }
     post(() => fast === orbit_reference(x, f).collision, "The result must be the first collision.");
     return fast;
+    // Postcondition: return value is collision point
 }
 
-function connection_point(x, f, defined) {
-    // Precondition: f is pure, the orbit has finitely many distinct states, and defined marks where f can be applied.
-    const collision = collision_point(x, f, defined);
-    const result = defined(collision) ? convergent_point(x, f(collision), f) : collision;
-    post(() => result === orbit_reference(x, f, defined).connection, "The result must be the first state in the cycle or the terminal state.");
+function connection_point(x, f, p) {
+    // Precondition: p(x) ⇔ f(x) is defined
+    const collision = collision_point(x, f, p);
+    const result = p(collision) ? convergent_point(x, f(collision), f) : collision;
+    post(() => result === orbit_reference(x, f, p).connection, "The result must be the first state in the cycle or the terminal state.");
     return result;
 }
 
 function connection_point_nonterminating_orbit(x, f) {
-    // Precondition: f is pure and defined along an eventually periodic orbit.
+    // Precondition: the orbit from x eventually cycles.
     const collision = collision_point_nonterminating_orbit(x, f);
     const result = convergent_point(x, f(collision), f);
     post(() => result === orbit_reference(x, f).connection, "The result must be the first state in the cycle.");
@@ -3523,7 +3525,7 @@ function connection_point_nonterminating_orbit(x, f) {
 }
 
 function convergent_point(x, y, f) {
-    // Precondition: f is pure and defined along both orbits, each with finitely many distinct states.
+    // Precondition: f^n(x) = f^n(y) for some n ≥ 0.
     let expected;
     pre(() => {
         const reference = convergence_reference(x, y, f);
@@ -3538,50 +3540,52 @@ function convergent_point(x, y, f) {
     return x;
 }
 
-function convergent_point_guarded(x, y, shared, f, defined = () => true) {
-    // Precondition: f is pure and each orbit has finitely many distinct states.
-    pre(() => orbit_reference(x, f, defined).states.includes(shared)
-        && orbit_reference(y, f, defined).states.includes(shared), "The shared state must be reachable from both starting states.");
+function convergent_point_guarded(x, y, shared, f, p = () => true) {
+    // Precondition: shared is reachable from both x and y.
+    pre(() => orbit_reference(x, f, p).states.includes(shared)
+        && orbit_reference(y, f, p).states.includes(shared), "The shared state must be reachable from both starting states.");
     const dx = orbit_distance(x, shared, f);
     const dy = orbit_distance(y, shared, f);
-    const first = dx > dy ? power_unary(x, dx - dy, f, defined) : x;
-    const second = dy > dx ? power_unary(y, dy - dx, f, defined) : y;
-    return convergent_point(first, second, f);
+    if (dx < dy)
+        y = power_unary(y, dy - dx, f, p);
+    else if (dy < dx)
+        x = power_unary(x, dx - dy, f, p);
+    return convergent_point(x, y, f);
 }
 
-function orbit_reachable(x, y, f, defined) {
-    // Precondition: f is pure and each orbit has finitely many distinct states.
-    const point = connection_point(x, f, defined);
+function orbit_reachable(x, y, f, p) {
+    // Precondition: p(x) ⇔ f(x) is defined.
+    const point = connection_point(x, f, p);
     let current = x;
     while (current !== y && current !== point)
         current = f(current);
-    if (current !== y && defined(point)) {
+    if (current !== y && p(point)) {
         current = f(point);
         while (current !== y && current !== point)
             current = f(current);
     }
     const result = current === y;
-    post(() => result === orbit_reference(x, f, defined).states.includes(y), "The result must agree with membership in the orbit.");
+    post(() => result === orbit_reference(x, f, p).states.includes(y), "The result must agree with membership in the orbit.");
     return result;
 }
 
-function orbit_reachable_nonempty(x, y, f, defined) {
-    // Precondition: f is pure and each orbit has finitely many distinct states.
-    const result = defined(x) && orbit_reachable(f(x), y, f, defined);
+function orbit_reachable_nonempty(x, y, f, p) {
+    // Precondition: p(x) ⇔ f(x) is defined.
+    const result = p(x) && orbit_reachable(f(x), y, f, p);
     post(() => {
-        const orbit = orbit_reference(x, f, defined);
+        const orbit = orbit_reference(x, f, p);
         return result === (orbit.states.slice(1).includes(y) || (orbit.cycleLength > 0 && orbit.connection === y));
     }, "The result must agree with membership after at least one step.");
     return result;
 }
 
-function orbit_structure(x, f, defined) {
-    // Precondition: f is pure and each orbit has finitely many distinct states.
-    const point = connection_point(x, f, defined);
+function orbit_structure(x, f, p) {
+    // Precondition: p(x) ⇔ f(x) is defined
+    const point = connection_point(x, f, p);
     const distance = orbit_distance(x, point, f);
-    const cycleSteps = defined(point) ? orbit_distance(f(point), point, f) : 0;
+    const cycleSteps = p(point) ? orbit_distance(f(point), point, f) : 0;
     post(() => {
-        const orbit = orbit_reference(x, f, defined);
+        const orbit = orbit_reference(x, f, p);
         return point === orbit.connection && distance === orbit.states.indexOf(point)
             && cycleSteps === Math.max(0, orbit.cycleLength - 1);
     }, "The result must give the connection and the orbit distances.");
@@ -3589,7 +3593,7 @@ function orbit_structure(x, f, defined) {
 }
 
 function orbit_structure_nonterminating_orbit(x, f) {
-    // Precondition: f is pure and defined along an eventually periodic orbit.
+    // Precondition: the orbit from x eventually cycles.
     const point = connection_point_nonterminating_orbit(x, f);
     const distance = orbit_distance(x, point, f);
     const cycleSteps = orbit_distance(f(point), point, f);
@@ -3601,25 +3605,25 @@ function orbit_structure_nonterminating_orbit(x, f) {
     return [distance, cycleSteps, point];
 }
 
-function orbits_intersect(x, y, f, defined) {
-    // Precondition: f is pure and each orbit has finitely many distinct states.
-    const first = connection_point(x, f, defined);
-    const second = connection_point(y, f, defined);
-    const result = first === second || (defined(first) && defined(second) && orbit_reachable(first, second, f, defined));
+function orbits_intersect(x, y, f, p) {
+    // Precondition: p(x) ⇔ f(x) is defined.
+    const first = connection_point(x, f, p);
+    const second = connection_point(y, f, p);
+    const result = first === second || (p(first) && p(second) && orbit_reachable(first, second, f, p));
     post(() => {
-        const states = new Set(orbit_reference(x, f, defined).states);
-        return result === orbit_reference(y, f, defined).states.some(state => states.has(state));
+        const states = new Set(orbit_reference(x, f, p).states);
+        return result === orbit_reference(y, f, p).states.some(state => states.has(state));
     }, "The result must agree with whether the two orbits share a state.");
     return result;
 }
 
-function power_unary(x, n, f, defined = () => true) {
-    // Precondition: f and defined are pure, and defined identifies the domain of f.
+function power_unary(x, n, f, p = () => true) {
+    // Precondition: n ≥ 0 and f^i(x) is defined for every i in [1, n].
     pre(() => Number.isSafeInteger(n) && n >= 0, "The step count must be a nonnegative safe integer.");
     let expected = x;
     pre(() => {
         for (let i = 0; i < n; ++i) {
-            if (!defined(expected))
+            if (!p(expected))
                 return false;
             expected = f(expected);
         }

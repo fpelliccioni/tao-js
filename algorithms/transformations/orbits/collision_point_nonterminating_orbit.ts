@@ -3,15 +3,17 @@
 // Doc (es): Encuentra el primer encuentro de los dos recorridos en una órbita con ciclo.
 // Doc (en): Finds the first meeting of the two traversals in an orbit that eventually cycles.
 function collision_point_nonterminating_orbit<T>(x: T, f: Transformation<T>): T {
-    // Precondition: f is pure and defined along an eventually periodic orbit.
+    // Precondition: the orbit from x eventually cycles.
     let slow = x;
     let fast = f(x);
-    while (slow !== fast) {
+    while (fast !== slow) {
         slow = f(slow);
-        fast = f(f(fast));
+        fast = f(fast);
+        fast = f(fast);
     }
     post(() => fast === orbit_reference(x, f).collision, "The result must be the first collision.");
     return fast;
+    // Postcondition: return value is collision point
 }
 
 function __collision_point_nonterminating_orbit_usage() {
