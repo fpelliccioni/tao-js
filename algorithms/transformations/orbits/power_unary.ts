@@ -2,13 +2,13 @@
 
 // Doc (es): Aplica n veces una transformación al estado inicial. Con cero pasos devuelve el estado original.
 // Doc (en): Applies a transformation n times to the starting state. Zero applications return the original state.
-function power_unary<T>(x: T, n: number, f: Transformation<T>, defined: Predicate<T> = () => true): T {
-    // Precondition: f and defined are pure, and defined identifies the domain of f.
+function power_unary<T>(x: T, n: number, f: Transformation<T>, p: Predicate<T> = () => true): T {
+    // Precondition: n ≥ 0 and f^i(x) is defined for every i in [1, n].
     pre(() => Number.isSafeInteger(n) && n >= 0, "The step count must be a nonnegative safe integer.");
     let expected = x;
     pre(() => {
         for (let i = 0; i < n; ++i) {
-            if (!defined(expected)) return false;
+            if (!p(expected)) return false;
             expected = f(expected);
         }
         return true;
@@ -23,8 +23,8 @@ function __power_unary_usage() {
     const links = seq([1, 2, 3]);
     const first = begin(links);
     const next = (x: number) => source(successor(first, x));
-    const defined = predicate(x => x < size(links));
-    const result = power_unary(0, 3, next, defined);
+    const hasNext = predicate(x => 0 <= x && x < size(links));
+    const result = power_unary(0, 3, next, hasNext);
     print("State after 3 steps: " + result);
 }
 

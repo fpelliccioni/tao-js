@@ -3,7 +3,7 @@
 // Doc (es): Avanza dos estados a la misma velocidad y devuelve el primero en el que coinciden.
 // Doc (en): Advances two states at the same speed and returns their first common state.
 function convergent_point<T>(x: T, y: T, f: Transformation<T>): T {
-    // Precondition: f is pure and defined along both orbits, each with finitely many distinct states.
+    // Precondition: f^n(x) = f^n(y) for some n ≥ 0.
     let expected!: T;
     pre(() => {
         const reference = convergence_reference(x, y, f);

@@ -3,7 +3,7 @@
 // Doc (es): Devuelve el primer estado del ciclo alcanzado desde el estado inicial.
 // Doc (en): Returns the first state on the cycle reached from the starting state.
 function connection_point_nonterminating_orbit<T>(x: T, f: Transformation<T>): T {
-    // Precondition: f is pure and defined along an eventually periodic orbit.
+    // Precondition: the orbit from x eventually cycles.
     const collision = collision_point_nonterminating_orbit(x, f);
     const result = convergent_point(x, f(collision), f);
     post(() => result === orbit_reference(x, f).connection, "The result must be the first state in the cycle.");
